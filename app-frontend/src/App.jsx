@@ -7,6 +7,7 @@ import MenuPage from "./pages/customer/MenuPage";
 import MenuDetailPage from './pages/customer/MenuDetailPage';
 import LoginPage from "./pages/admin/LoginPage";
 import OrdersPage from "./pages/admin/OrdersPage";
+import AnalyticsPage from "./pages/admin/AnalyticsPage";
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -47,6 +48,7 @@ function App() {
         >
           <Route index element={<Navigate to="orders" replace />} />
           <Route path="orders" element={<OrdersPage />} />
+          <Route path="analitik" element={<AnalyticsPage />} />
           <Route
             path="orders/offline"
             element={<div className="p-6 text-sm text-gray-600">Input pesanan offline akan dibuat.</div>}

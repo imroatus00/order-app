@@ -12,6 +12,7 @@ import TrackOrderPage from "./pages/customer/TrackOrderPage";
 import ChatWidget from "./components/chat/ChatWidget";
 import LoginPage from "./pages/admin/LoginPage";
 import OrdersPage from "./pages/admin/OrdersPage";
+import AnalyticsPage from "./pages/admin/AnalyticsPage";
 import OrderDetailPage from "./pages/admin/OrderDetailPage";
 import OfflineOrderPage from "./pages/admin/OfflineOrderPage";
 import MenuManagementPage from "./pages/admin/MenuManagementPage";
@@ -59,6 +60,16 @@ function App() {
           }
         >
           <Route index element={<Navigate to="orders" replace />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="analitik" element={<AnalyticsPage />} />
+          <Route
+            path="orders/offline"
+            element={<div className="p-6 text-sm text-gray-600">Input pesanan offline akan dibuat.</div>}
+          />
+          <Route
+            path="menu"
+            element={<div className="p-6 text-sm text-gray-600">Kelola menu akan dibuat.</div>}
+          />
           <Route path="/admin/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
           <Route path="/admin/orders/:id" element={<ProtectedRoute><OrderDetailPage /></ProtectedRoute>} />
           <Route path="orders/offline" element={<OfflineOrderPage />} />

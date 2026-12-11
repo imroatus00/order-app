@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
+  BarChart3,
   ClipboardCheck,
   LogOut,
   ShoppingBasket,
@@ -16,6 +17,7 @@ const SIDEBAR_WIDTH = "280px";
 
 const NAV = [
   { to: "/admin/orders", label: "Pesanan", icon: ShoppingBasket, end: true },
+  { to: "/admin/analitik", label: "Analitik pesanan", icon: BarChart3 },
   { to: "/admin/orders/offline", label: "Input pesanan offline", icon: ClipboardCheck },
   { to: "/admin/menu", label: "Kelola menu", icon: UtensilsCrossed },
 ];

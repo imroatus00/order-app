@@ -70,7 +70,7 @@ function ErrorMessage({ message }) {
 }
 
 // Tahapan status
-function StatusStepper({ currentStatus, selectedStatus, onSelect, disabled }) {
+function StatusStepper({ currentStatus, selectedStatus }) {
   const currentIndex = UPDATE_STEPS.findIndex((s) => s.key === currentStatus);
   const selectedIndex = UPDATE_STEPS.findIndex((s) => s.key === selectedStatus);
 
@@ -82,28 +82,15 @@ function StatusStepper({ currentStatus, selectedStatus, onSelect, disabled }) {
         const target = index === selectedIndex && index !== currentIndex;
         const reached = index <= selectedIndex;
         const isLast = index === UPDATE_STEPS.length - 1;
-        const locked = disabled || index < currentIndex;
 
         return (
           <li
             key={step.key}
-            role="button"
-            tabIndex={locked ? -1 : 0}
-            aria-pressed={index === selectedIndex}
-            aria-disabled={locked}
-            onClick={() => !locked && onSelect(step.key)}
-            onKeyDown={(e) => {
-              if (!locked && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                onSelect(step.key);
-              }
-            }}
             style={{
               display: "flex",
               alignItems: "flex-start",
               gap: "16px",
               width: "100%",
-              cursor: locked ? "default" : "pointer",
             }}
           >
             <div
@@ -164,9 +151,10 @@ function StatusStepper({ currentStatus, selectedStatus, onSelect, disabled }) {
 
 // Tampilan "Update Status Pesanan"
 export function StatusUpdateForm({ order, onSaved }) {
-  const [selected, setSelected] = useState(
-    NEXT_STATUS[order.status] ?? order.status
-  );
+  // Tahap berikutnya ditentukan otomatis
+  const selected = NEXT_STATUS[order.status] ?? order.status;
+  const nextLabel = UPDATE_STEPS.find((s) => s.key === selected)?.label;
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -209,21 +197,18 @@ export function StatusUpdateForm({ order, onSaved }) {
 
       {/* Kartu tahapan status */}
       <div style={{ ...cardStyle, marginTop: "16px", padding: "24px 20px 8px" }}>
-        <StatusStepper
-          currentStatus={order.status}
-          selectedStatus={selected}
-          onSelect={setSelected}
-          disabled={loading}
-        />
+        <StatusStepper currentStatus={order.status} selectedStatus={selected} />
         <p
           style={{
             margin: "4px 0 16px",
             fontFamily: FONT,
             fontSize: "11px",
             color: "#8A8A8A",
-          }}
-        >
-          Ketuk salah satu tahap untuk memilih status.
+        }}
+      >
+        {berubah
+          ? `Tekan Simpan Perubahan untuk mengubah status menjadi "${nextLabel}".`
+          : "Pesanan sudah selesai."}
         </p>
       </div>
 

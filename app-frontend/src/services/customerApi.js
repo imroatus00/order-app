@@ -162,7 +162,7 @@ export const createOrder = async (data) => {
     return order;
 };
 
-export const getOrder = async (id) => {
+ export const getOrder = async (id) => {
     const order = readOrders().find((o) => o.id === id);
     if (!order) throw new Error('Pesanan tidak ditemukan.');
     return order;
@@ -174,4 +174,32 @@ export const trackOrder = async (code) => {
     const order = readOrders().find((o) => o.orderCode === code.trim().toUpperCase());
     if (!order) throw new Error('Kode pesanan tidak ditemukan.');
     return order;
+};
+
+const fileToDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
+        reader.readAsDataURL(file);
+    });
+
+export const uploadPaymentProof = async (orderId, file) => {
+    const orders = readOrders();
+    const index = orders.findIndex((o) => o.id === orderId);
+    if (index === -1) throw new Error('Pesanan tidak ditemukan.');
+
+    const proofUrl = await fileToDataUrl(file);
+    orders[index] = {
+        ...orders[index],
+        proofUrl,
+        proofSentAt: new Date().toISOString(),
+    };
+
+    try {
+        saveOrders(orders);
+    } catch {
+        throw new Error('Penyimpanan browser penuh. Coba foto yang ukurannya lebih kecil.');
+    }
+    return orders[index];
 };

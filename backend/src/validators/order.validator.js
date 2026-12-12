@@ -16,6 +16,10 @@ export const createOrderSchema = z
         }),
         address: z.string().trim().max(300, 'Alamat maksimal 300 karakter.').default(''),
         note: z.string().trim().max(300, 'Catatan maksimal 300 karakter.').default(''),
+        providerQris: z.enum(['SHOPEEPAY', 'DANA', 'GOPAY', 'MBANK'], {
+            error: 'Pilih e-wallet atau m-banking untuk membayar.',
+        }),
+        namaBank: z.string().trim().max(50, 'Maksimal 50 karakter.').optional(),
         items: z
             .array(
                 z.object({
@@ -30,8 +34,9 @@ export const createOrderSchema = z
             )
             .min(1, 'Keranjang masih kosong.')
             .max(50, 'Maksimal 50 jenis menu per pesanan.'),
-    })
-    .refine((d) => d.pickupMethod !== 'ojek_online' || d.address.length > 0, {
-        message: 'Alamat pengiriman wajib diisi.',
-        path: ['address'],
+
+        })
+        .refine((d) => d.providerQris !== 'MBANK' || d.namaBank, {
+            message: 'Isi nama bank m-banking kamu.',
+            path: ['namaBank'],
     });

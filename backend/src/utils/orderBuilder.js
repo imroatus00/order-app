@@ -41,6 +41,8 @@ export async function createOrderRecord({ lines, data, payment, adminId = null }
                     pembayaran: {
                     create: {
                         metode: 'qris',
+                        providerQris: payment.providerQris,
+                        namaBank: payment.namaBank,
                         jumlahBayar: total,
                         status: payment.status,
                         dikonfirmasiOleh: payment.status === 'dibayar' ? adminId : null,

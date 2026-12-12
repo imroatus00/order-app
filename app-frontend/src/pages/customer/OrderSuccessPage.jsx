@@ -28,6 +28,15 @@ const OrderSuccessPage = () => {
     if (error) return <p className="p-6 text-center">{error}</p>;
     if (!order) return <p className="p-6 text-center">Memuat...</p>;
 
+    if (order.status === 'dibatalkan') {
+        return (
+            <main className="p-6 text-center">
+                <p className="font-bold">Pesanan dibatalkan.</p>
+                <Link to="/" className="underline">Kembali ke Menu</Link>
+            </main>
+        );
+    }
+    
     //sudah dikonfirmasi
     if (order.status !== 'menunggu_pembayaran') {
         return (
@@ -60,15 +69,6 @@ const OrderSuccessPage = () => {
                         Kembali ke Menu
                     </Link>
                 </div>
-            </main>
-        );
-    }
-
-    if (order.status === 'dibatalkan') {
-        return (
-            <main className="p-6 text-center">
-                <p className="font-bold">Pesanan dibatalkan.</p>
-                <Link to="/" className="underline">Kembali ke Menu</Link>
             </main>
         );
     }

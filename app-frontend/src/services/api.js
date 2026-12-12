@@ -21,13 +21,21 @@ async function request(path, options = {}) {
     headers,
   });
 
-  const data = await response.json().catch(() => ({}));
+  const json = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || "Terjadi kesalahan pada server");
+    if (response.status === 401 && auth && token) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      window.location.assign("/admin/login");
+    }
+
+    const error = new Error(json.message || "Terjadi kesalahan pada server");
+    error.errors = json.errors;
+    error.status = response.status;
+    throw error;
   }
 
-  return data;
+  return json.data ?? json;
 }
 
 export const api = {
@@ -53,8 +61,5 @@ export const api = {
       ...options,
       method: "PATCH",
       body: JSON.stringify(body),
-    }),
-
-  delete: (path, options = {}) =>
-    request(path, { ...options, method: "DELETE" }),
+  }),
 };

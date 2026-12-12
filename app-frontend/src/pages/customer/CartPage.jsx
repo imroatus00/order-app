@@ -5,7 +5,7 @@ import CartItem from '../../components/customer/CartItem';
 import { useCart } from '../../context/CartContext';
 import { formatRupiah } from '../../utils/format';
 
-//ini menu kerangjang
+//menu kerangjang
 
 const CartPage = () => {
     const navigate = useNavigate();

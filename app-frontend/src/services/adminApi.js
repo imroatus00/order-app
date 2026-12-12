@@ -68,6 +68,16 @@ const toAdmin = (o, menus) => ({
   pickupMethod: o.pickupMethod,
   address: o.address,
   note: o.note,
+  // Metode dan bukti pembayaran dari sisi pelanggan.
+  paymentMethod:
+    o.paymentMethod ?? o.metodePembayaran ?? o.payment?.method ?? null,
+  paymentProof:
+    o.paymentProof ??
+    o.buktiPembayaran ??
+    o.proof ??
+    o.paymentProofUrl ??
+    o.payment?.proof ??
+    null,
   items: o.items.map((i) => {
     const menu = menus.find((m) => m.id === i.menuId);
     return { id: i.menuId, name: menu?.name ?? i.menuId, qty: i.qty, price: menu?.price ?? 0 };

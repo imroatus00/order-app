@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, UserRound } from "lucide-react";
 import StatusActions, {
   StatusUpdateForm,
-  PaymentConfirmForm, 
+  PaymentConfirmForm,
 } from "@/components/admin-orders/StatusActions.jsx";
 import StatusBadge from "@/components/ui/StatusBadge.jsx";
 import Spinner from "@/components/ui/Spinner.jsx";
@@ -13,6 +13,19 @@ import { formatRupiah, formatTanggalJam } from "@/utils/format.js";
 const CREAM = "#FFF1E5";
 
 const rupiah = (value) => formatRupiah(value).replace(/\s/g, "");
+
+// Nama tampilan metode pembayaran
+const METODE_LABEL = {
+  shopeepay: "ShopeePay",
+  dana: "DANA",
+  gopay: "GoPay",
+  mbanking: "m-Banking",
+  "m-banking": "m-Banking",
+  m_banking: "m-Banking",
+};
+
+const labelMetode = (value) =>
+  METODE_LABEL[String(value).toLowerCase()] ?? value;
 
 const salinTeks = async (teks) => {
   try {
@@ -41,7 +54,7 @@ export default function OrderDetailPage() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [view, setView] = useState("detail"); // "detail" | "update" | "payment" 
+  const [view, setView] = useState("detail"); // "detail" | "update" | "payment"
   const [tersalin, setTersalin] = useState(false);
 
   useEffect(() => {
@@ -75,8 +88,8 @@ export default function OrderDetailPage() {
     0;
 
   const isUpdateView = view === "update";
-  const isPaymentView = view === "payment"; 
-  const isSubView = isUpdateView || isPaymentView; 
+  const isPaymentView = view === "payment";
+  const isSubView = isUpdateView || isPaymentView;
 
   const handleBack = () => {
     if (isSubView) {
@@ -207,6 +220,29 @@ export default function OrderDetailPage() {
               </div>
             )}
 
+            {/* Metode dan bukti pembayaran (dari sisi pelanggan) */}
+            {(order.paymentMethod || order.paymentProof) && (
+              <div className="mt-4 rounded-xl bg-white p-4 text-sm">
+                <p className="font-semibold">Metode pembayaran</p>
+                <p className="mt-1">
+                  {order.paymentMethod ? labelMetode(order.paymentMethod) : "-"}
+                </p>
+
+                <p className="mt-3 font-semibold">Bukti pembayaran</p>
+                {order.paymentProof ? (
+                  <a href={order.paymentProof} target="_blank" rel="noreferrer">
+                    <img
+                      src={order.paymentProof}
+                      alt="Bukti pembayaran"
+                      className="mt-2 max-h-72 rounded-lg border border-gray-300"
+                    />
+                  </a>
+                ) : (
+                  <p className="mt-1 text-gray-500">Belum ada bukti pembayaran.</p>
+                )}
+              </div>
+            )}
+
             {/* Pesanan */}
             <h2 className="mb-3 mt-7 text-base font-semibold">Pesanan</h2>
             <div
@@ -243,7 +279,7 @@ export default function OrderDetailPage() {
                 order={order}
                 onUpdated={setOrder}
                 onOpenUpdate={() => setView("update")}
-                onOpenPayment={() => setView("payment")} 
+                onOpenPayment={() => setView("payment")}
               />
             </div>
           </>

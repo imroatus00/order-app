@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BadgeCheck, Info, RefreshCw } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, ImagePlus, Info, RefreshCw, Upload } from 'lucide-react';
 import CopyButton from '../../components/customer/CopyButton';
-import { getOrder } from '../../services/customerApi';
+import { getOrder, uploadPaymentProof } from '../../services/customerApi';
 import { formatRupiah } from '../../utils/format';
+import { QRIS_PROVIDERS } from '../../utils/constants';
+
+const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const OrderSuccessPage = () => {
     const { id } = useParams();
@@ -25,8 +29,58 @@ const OrderSuccessPage = () => {
         }
     };
 
+    const [file, setFile] = useState(null);
+const [preview, setPreview] = useState('');
+const [uploading, setUploading] = useState(false);
+const [uploadMsg, setUploadMsg] = useState({ type: '', text: '' });
+
+useEffect(() => {
+    if (!file) { setPreview(''); return; }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+}, [file]);
+
+const handleFileChange = (e) => {
+    const picked = e.target.files?.[0];
+    setUploadMsg({ type: '', text: '' });
+    if (!picked) return;
+    if (!ALLOWED_TYPES.includes(picked.type)) {
+        setUploadMsg({ type: 'error', text: 'Format harus JPG, PNG, atau WEBP.' });
+        return;
+    }
+    if (picked.size > MAX_SIZE) {
+        setUploadMsg({ type: 'error', text: 'Ukuran file maksimal 2 MB.' });
+        return;
+    }
+    setFile(picked);
+};
+
+const handleUpload = async () => {
+    if (!file) return;
+    setUploading(true);
+    setUploadMsg({ type: '', text: '' });
+    try {
+        await uploadPaymentProof(id, file);
+        setUploadMsg({ type: 'success', text: 'Bukti pembayaran terkirim. Tunggu admin mengonfirmasi.' });
+        setFile(null);
+        setOrder(await getOrder(id));
+    } catch (err) {
+        setUploadMsg({ type: 'error', text: err.message });
+    } finally {
+        setUploading(false);
+    }
+};
+
     if (error) return <p className="p-6 text-center">{error}</p>;
     if (!order) return <p className="p-6 text-center">Memuat...</p>;
+
+    const providerLabel = QRIS_PROVIDERS.find((p) => p.value === order.providerQris)?.label || order.providerQris;
+    const paymentDetail = order.providerQris === 'MBANK' && order.namaBank
+        ? `QRIS (${providerLabel} - ${order.namaBank})`
+        : providerLabel
+        ? `QRIS (${providerLabel})`
+        : 'QRIS';
 
     //sudah dikonfirmasi
     if (order.status !== 'menunggu_pembayaran') {
@@ -49,9 +103,9 @@ const OrderSuccessPage = () => {
                         <span>{formatRupiah(order.total)}</span>
                     </div>
                     <div className="mt-1 flex justify-between">
-                        <span>Metode:</span>
-                        <span>QRIS</span>
-                    </div>
+                      <span>Metode:</span>
+                      <span>{paymentDetail}</span>
+                  </div>
 
                     <Link to="/track" className="mt-8 block rounded-xl bg-[#F97316] py-3 font-bold text-white">
                         Cek Status Pesanan
@@ -87,10 +141,43 @@ const OrderSuccessPage = () => {
                 <p>Silakan lakukan pembayaran sebesar:</p>
                 <p className="text-3xl font-bold text-[#F36F21]">{formatRupiah(order.total)}</p>
                 <img src="/images/bayar/pembayaran.png" alt="QRIS toko" className="mx-auto w-64 rounded-xl bg-white p-3" />
-                <p>Scan QRIS, lalu ketik nominal sesuai total di atas.</p>
+              <p>
+                  Scan QRIS menggunakan <strong>{paymentDetail.replace('QRIS ', '').replace(/[()]/g, '')}</strong>, lalu ketik nominal sesuai total di atas.
+              </p>
                 <p className="rounded-xl bg-[#FBCFA8] p-4">
                     Setelah membayar, tunggu admin mengonfirmasi pembayaranmu.
                 </p>
+                    <div className="space-y-3 rounded-xl bg-white p-4 text-left">
+                        <p className="font-bold">Upload Bukti Pembayaran</p>
+
+                        {preview && (
+                            <img src={preview} alt="Preview bukti pembayaran" className="mx-auto max-h-64 rounded-lg border" />
+                        )}
+
+                        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#F36F21] py-3 font-semibold text-[#F36F21]">
+                            <ImagePlus size={22} />
+                            {file ? 'Ganti foto' : 'Pilih foto bukti'}
+                            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} className="hidden" />
+                        </label>
+
+                        {file && <p className="truncate text-sm text-gray-600">{file.name}</p>}
+
+                        <button
+                            type="button"
+                            onClick={handleUpload}
+                            disabled={!file || uploading}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F97316] py-3 font-bold text-white disabled:bg-gray-300"
+                        >
+                            <Upload size={22} />
+                            {uploading ? 'Mengunggah...' : 'Kirim Bukti Pembayaran'}
+                        </button>
+
+                        {uploadMsg.text && (
+                            <p role="status" className={`text-sm font-semibold ${uploadMsg.type === 'error' ? 'text-red-600' : 'text-green-700'}`}>
+                                {uploadMsg.text}
+                            </p>
+                        )}
+                    </div>
                 <button onClick={checkStatus} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F97316] py-3 text-white">
                     <RefreshCw size={22} />
                     <span className="text-lg font-bold">Cek status pembayaran</span>

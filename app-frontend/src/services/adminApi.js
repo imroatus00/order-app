@@ -96,7 +96,7 @@ const salinDetail = (order) => ({
   total: hitungTotal(order.items),
 });
 
-//pesanan dari bagian user, semstara di local storage
+//pesanan dari bagian user, sementara di local storage
 const readStored = () => {
   try {
     return (JSON.parse(localStorage.getItem("orders")) || []).filter((o) => o.id);
@@ -116,6 +116,16 @@ const toAdmin = (o, menus) => ({
   pickupMethod: o.pickupMethod,
   address: o.address,
   note: o.note,
+  // Metode dan bukti pembayaran dari sisi pelanggan.
+  paymentMethod:
+    o.paymentMethod ?? o.metodePembayaran ?? o.payment?.method ?? null,
+  paymentProof:
+    o.paymentProof ??
+    o.buktiPembayaran ??
+    o.proof ??
+    o.paymentProofUrl ??
+    o.payment?.proof ??
+    null,
   items: o.items.map((i) => {
     const menu = menus.find((m) => m.id === i.menuId);
     return { id: i.menuId, name: menu?.name ?? i.menuId, qty: i.qty, price: menu?.price ?? 0 };
@@ -235,6 +245,3 @@ export async function updateOrderStatus(id, status) {
   const data = await api.patch(`/admin/orders/${id}/status`, { status });
   return data.order ?? data;
 }
-
-// Nanti ditambah untuk A7:
-// export const createOfflineOrder = (data) => ...

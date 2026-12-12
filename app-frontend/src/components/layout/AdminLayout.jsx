@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
+  BarChart3,
   ClipboardCheck,
   LogOut,
   ShoppingBasket,
@@ -12,8 +13,11 @@ const BROWN = "#6B3416";
 const ORANGE = "#F47B20";
 const FONT = '"Poppins", system-ui, sans-serif';
 
+const SIDEBAR_WIDTH = "280px"; 
+
 const NAV = [
   { to: "/admin/orders", label: "Pesanan", icon: ShoppingBasket, end: true },
+  { to: "/admin/analitik", label: "Analitik pesanan", icon: BarChart3 },
   { to: "/admin/orders/offline", label: "Input pesanan offline", icon: ClipboardCheck },
   { to: "/admin/menu", label: "Kelola menu", icon: UtensilsCrossed },
 ];
@@ -21,10 +25,10 @@ const NAV = [
 const baseItemStyle = {
   display: "flex",
   alignItems: "center",
-  gap: "12px",
+  gap: "14px", 
   width: "100%",
-  height: "56px",
-  padding: "0 16px",
+  height: "60px", 
+  padding: "0 24px", 
   boxSizing: "border-box",
   border: "none",
   borderRadius: 0,
@@ -34,7 +38,7 @@ const baseItemStyle = {
   cursor: "pointer",
   color: "#FFFFFF",
   fontFamily: FONT,
-  fontSize: "13px",
+  fontSize: "15px", 
   fontWeight: 500,
   lineHeight: 1.2,
 };
@@ -70,12 +74,12 @@ function Brand() {
   const [logoError, setLogoError] = useState(false);
 
   return (
-    <div style={{ padding: "32px 12px 20px", textAlign: "center" }}>
+    <div style={{ padding: "40px 16px 24px", textAlign: "center" }}>
       {logoError ? (
         <div
           style={{
-            width: "80px",
-            height: "80px",
+            width: "100px", 
+            height: "100px",
             margin: "0 auto",
             borderRadius: "9999px",
             backgroundColor: ORANGE,
@@ -94,8 +98,8 @@ function Brand() {
           src="/images/logo/logo-abata.png"
           alt="Abata Saudi Fried Chicken"
           style={{
-            width: "80px",
-            height: "80px",
+            width: "100px", 
+            height: "100px",
             margin: "0 auto",
             borderRadius: "9999px",
             objectFit: "cover",
@@ -106,9 +110,9 @@ function Brand() {
       )}
       <p
         style={{
-          margin: "12px 0 0",
+          margin: "14px 0 0",
           fontFamily: FONT,
-          fontSize: "11px",
+          fontSize: "13px", 
           fontWeight: 600,
           color: ORANGE,
         }}
@@ -119,7 +123,7 @@ function Brand() {
         style={{
           margin: "2px 0 0",
           fontFamily: FONT,
-          fontSize: "10px",
+          fontSize: "11px", 
           lineHeight: 1.4,
           color: ORANGE,
         }}
@@ -136,7 +140,7 @@ function LogoutConfirmModal({ onConfirm, onCancel }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="logout-title"
-      onClick={onCancel} 
+      onClick={onCancel}
       style={{
         position: "fixed",
         inset: 0,
@@ -149,7 +153,7 @@ function LogoutConfirmModal({ onConfirm, onCancel }) {
       }}
     >
       <div
-        onClick={(e) => e.stopPropagation()} 
+        onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%",
           maxWidth: "340px",
@@ -211,7 +215,7 @@ export default function AdminLayout() {
     >
       <aside
         style={{
-          width: "224px",
+          width: SIDEBAR_WIDTH, 
           flexShrink: 0,
           height: "100vh",
           backgroundColor: BROWN,
@@ -231,7 +235,7 @@ export default function AdminLayout() {
               style={({ isActive }) => itemStyle(isActive)}
             >
               <span style={iconBoxStyle}>
-                <Icon size={22} strokeWidth={1.8} />
+                <Icon size={24} strokeWidth={1.8} /> 
               </span>
               <span>{label}</span>
             </NavLink>
@@ -243,7 +247,7 @@ export default function AdminLayout() {
             style={itemStyle(showLogoutConfirm)}
           >
             <span style={iconBoxStyle}>
-              <LogOut size={22} strokeWidth={1.8} />
+              <LogOut size={24} strokeWidth={1.8} /> 
             </span>
             <span>Keluar</span>
           </button>

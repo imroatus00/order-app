@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Check, UserRound } from "lucide-react";
+import StatusBadge from "@/components/ui/StatusBadge.jsx";
 import { confirmPayment, updateOrderStatus } from "@/services/adminApi";
 import {
+  ORDER_SOURCE,
   NEXT_STATUS,
   ORDER_STATUS,
   PAYMENT_STATUS,
@@ -50,6 +52,14 @@ const cancelButtonStyle = (loading) => ({
   opacity: loading ? 0.7 : 1,
 });
 
+const cardStyle = {
+  width: "100%",
+  boxSizing: "border-box",
+  backgroundColor: "#FFFFFF",
+  borderRadius: "12px",
+  boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+};
+
 function ErrorMessage({ message }) {
   if (!message) return null;
   return (
@@ -60,12 +70,12 @@ function ErrorMessage({ message }) {
 }
 
 // Tahapan status
-function StatusStepper({ currentStatus, selectedStatus, onSelect, disabled }) {
+function StatusStepper({ currentStatus, selectedStatus }) {
   const currentIndex = UPDATE_STEPS.findIndex((s) => s.key === currentStatus);
   const selectedIndex = UPDATE_STEPS.findIndex((s) => s.key === selectedStatus);
 
   return (
-    <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
+    <ol style={{ listStyle: "none", margin: 0, padding: 0, width: "100%" }}>
       {UPDATE_STEPS.map((step, index) => {
         const done =
           index < selectedIndex || (index === selectedIndex && index === currentIndex);
@@ -76,22 +86,11 @@ function StatusStepper({ currentStatus, selectedStatus, onSelect, disabled }) {
         return (
           <li
             key={step.key}
-            role="button"
-            tabIndex={disabled ? -1 : 0}
-            aria-pressed={index === selectedIndex}
-            aria-disabled={disabled}
-            onClick={() => !disabled && onSelect(step.key)}
-            onKeyDown={(e) => {
-              if (!disabled && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                onSelect(step.key);
-              }
-            }}
             style={{
               display: "flex",
               alignItems: "flex-start",
               gap: "16px",
-              cursor: disabled ? "default" : "pointer",
+              width: "100%",
             }}
           >
             <div
@@ -133,6 +132,7 @@ function StatusStepper({ currentStatus, selectedStatus, onSelect, disabled }) {
 
             <span
               style={{
+                flex: 1,
                 lineHeight: `${CIRCLE}px`,
                 fontFamily: FONT,
                 fontSize: "16px",
@@ -151,18 +151,21 @@ function StatusStepper({ currentStatus, selectedStatus, onSelect, disabled }) {
 
 // Tampilan "Update Status Pesanan"
 export function StatusUpdateForm({ order, onSaved }) {
+  // Tahap berikutnya ditentukan otomatis
+  const selected = NEXT_STATUS[order.status] ?? order.status;
+  const nextLabel = UPDATE_STEPS.find((s) => s.key === selected)?.label;
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const next = NEXT_STATUS[order.status];
-  const nextLabel = UPDATE_STEPS.find((s) => s.key === next)?.label;
   const sudahDibayar = order.paymentStatus === PAYMENT_STATUS.DIBAYAR;
+  const berubah = selected !== order.status;
 
   const handleSave = async () => {
     try {
       setLoading(true);
       setError("");
-      onSaved(await updateOrderStatus(order.id, next));
+      onSaved(await updateOrderStatus(order.id, selected));
     } catch (err) {
       setError(err.message || "Gagal memperbarui status.");
     } finally {
@@ -171,51 +174,54 @@ export function StatusUpdateForm({ order, onSaved }) {
   };
 
   return (
-    <div>
-      <div style={{ textAlign: "center", marginBottom: "36px" }}>
-        <div
-          style={{
-            fontFamily: FONT,
-            fontSize: "28px",
-            fontWeight: 700,
-            color: ORANGE,
-          }}
-        >
-          {order.code}
+    <div style={{ width: "100%" }}>
+      <div
+        style={{
+          ...cardStyle,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "16px 20px",
+        }}
+      >
+        <div>
+          <div style={{ fontFamily: FONT, fontSize: "18px", fontWeight: 700, color: ORANGE }}>
+            {order.code}
+          </div>
+          <div style={{ marginTop: "2px", fontFamily: FONT, fontSize: "12px", color: "#111111" }}>
+            {formatTanggalJam(order.createdAt)}
+          </div>
         </div>
-        <div
-          style={{
-            marginTop: "2px",
-            fontFamily: FONT,
-            fontSize: "10px",
-            color: "#111111",
-          }}
-        >
-          {formatTanggalJam(order.createdAt)}
-        </div>
+        <StatusBadge status={order.status} />
       </div>
 
-      <div style={{ padding: "0 12px" }}>
-        <StatusStepper
-          currentStatus={order.status}
-          selectedStatus={order.status}
-          onSelect={() => {}}
-          disabled
-        />
+      {/* Kartu tahapan status */}
+      <div style={{ ...cardStyle, marginTop: "16px", padding: "24px 20px 8px" }}>
+        <StatusStepper currentStatus={order.status} selectedStatus={selected} />
+        <p
+          style={{
+            margin: "4px 0 16px",
+            fontFamily: FONT,
+            fontSize: "11px",
+            color: "#8A8A8A",
+        }}
+      >
+        {berubah
+          ? `Tekan Simpan Perubahan untuk mengubah status menjadi "${nextLabel}".`
+          : "Pesanan sudah selesai."}
+        </p>
       </div>
 
       <div style={{ marginTop: "24px" }}>
         <ErrorMessage message={error} />
-        {next && (
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={loading || !sudahDibayar}
-            style={buttonStyle(loading || !sudahDibayar)}
-          >
-            {loading ? "Menyimpan..." : `Ubah ke: ${nextLabel}`}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={loading || !sudahDibayar || !berubah}
+          style={buttonStyle(loading || !sudahDibayar || !berubah)}
+        >
+          {loading ? "Menyimpan..." : "Simpan Perubahan"}
+        </button>
       </div>
     </div>
   );
@@ -424,7 +430,7 @@ function ConfirmModal({ title, description, onConfirm, onCancel }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
-      onClick={onCancel} 
+      onClick={onCancel}
       style={{
         position: "fixed",
         inset: 0,
@@ -437,7 +443,7 @@ function ConfirmModal({ title, description, onConfirm, onCancel }) {
       }}
     >
       <div
-        onClick={(e) => e.stopPropagation()} 
+        onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%",
           maxWidth: "340px",
@@ -497,11 +503,16 @@ export default function StatusActions({
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [showCancelConfirm, setShowCancelConfirm] = useState(false); 
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   const dibatalkan = order.status === ORDER_STATUS.DIBATALKAN;
   const selesai = order.status === ORDER_STATUS.SELESAI;
   const belumDibayar = order.paymentStatus === PAYMENT_STATUS.BELUM_DIBAYAR;
+
+  // Pesanan offline (walk-in): tidak perlu pelacakan status
+  const isOffline = order.source === ORDER_SOURCE.OFFLINE;
+  const tampilkanTombolUtama = !isOffline || belumDibayar;
+  const tampilkanBatalkan = !selesai || isOffline;
 
   // Pesanan dibatalkan bersifat final: tidak ada aksi lagi
   if (dibatalkan) return null;
@@ -524,22 +535,29 @@ export default function StatusActions({
     <div>
       <ErrorMessage message={error} />
 
-      <button
-        type="button"
-        onClick={belumDibayar ? onOpenPayment : onOpenUpdate}
-        disabled={loading}
-        style={buttonStyle(loading)}
-      >
-        {loading ? "Memproses..." : belumDibayar ? "Konfirmasi Pembayaran" : "Update Status"}
-      </button>
+       {/* Tombol utama: online selalu tampil (Update Status / Konfirmasi Pembayaran).
+          Offline hanya tampil jika pembayaran belum dikonfirmasi, karena tidak ada update status. */}
+      {tampilkanTombolUtama && (
+        <button
+          type="button"
+          onClick={belumDibayar ? onOpenPayment : onOpenUpdate}
+          disabled={loading}
+          style={buttonStyle(loading)}
+        >
+          {loading ? "Memproses..." : belumDibayar ? "Konfirmasi Pembayaran" : "Update Status"}
+        </button>
+      )}
 
-      {/* Pesanan yang sudah selesai tidak bisa dibatalkan */}
-      {!selesai && (
+      {/* Online yang sudah selesai tidak bisa dibatalkan; offline tetap bisa */}
+      {tampilkanBatalkan && (
         <button
           type="button"
           onClick={() => setShowCancelConfirm(true)}
           disabled={loading}
-          style={{ ...cancelButtonStyle(loading), marginTop: "12px" }}
+          style={{
+            ...cancelButtonStyle(loading),
+            marginTop: tampilkanTombolUtama ? "12px" : 0,
+          }}
         >
           Batalkan Pesanan
         </button>

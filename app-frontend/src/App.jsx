@@ -4,21 +4,23 @@ import { useAuth } from "./context/AuthContext";
 import CustomerLayout from "./components/layout/CustomerLayout";
 import AdminLayout from "./components/layout/AdminLayout";
 import MenuPage from "./pages/customer/MenuPage";
-import MenuDetailPage from './pages/customer/MenuDetailPage';
-import CartPage from './pages/customer/CartPage';
+import MenuDetailPage from "./pages/customer/MenuDetailPage";
+import CartPage from "./pages/customer/CartPage";
 import CheckoutPage from "./pages/customer/CheckoutPage";
 import OrderSuccessPage from "./pages/customer/OrderSuccessPage";
 import TrackOrderPage from "./pages/customer/TrackOrderPage";
+import ChatWidget from "./components/chat/ChatWidget";
 import LoginPage from "./pages/admin/LoginPage";
 import OrdersPage from "./pages/admin/OrdersPage";
+import AnalyticsPage from "./pages/admin/AnalyticsPage";
 import OrderDetailPage from "./pages/admin/OrderDetailPage";
+import OfflineOrderPage from "./pages/admin/OfflineOrderPage";
+import MenuManagementPage from "./pages/admin/MenuManagementPage";
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
 
-  return isAuthenticated
-    ? children
-    : <Navigate to="/admin/login" replace />;
+  return isAuthenticated ? children : <Navigate to="/admin/login" replace />;
 }
 
 function App() {
@@ -35,17 +37,16 @@ function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order/:id" element={<OrderSuccessPage />} />
         <Route path="/track" element={<TrackOrderPage />} />
+        <Route path="/chat" element={<ChatWidget />} />
 
         <Route
           path="/admin/login"
           element={
-            isAuthenticated
-              ? <Navigate to="/admin/orders" replace />
-              : <LoginPage />
+            isAuthenticated ? <Navigate to="/admin/orders" replace /> : <LoginPage />
           }
         />
 
-        {/* Semua halaman admin di bawah ini wajib login */}
+        {/* Semua halaman admin wajib login */}
         <Route
           path="/admin"
           element={
@@ -55,16 +56,11 @@ function App() {
           }
         >
           <Route index element={<Navigate to="orders" replace />} />
-          <Route path="/admin/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
-          <Route path="/admin/orders/:id" element={<ProtectedRoute><OrderDetailPage /></ProtectedRoute>} />
-          <Route
-            path="orders/offline"
-            element={<div className="p-6 text-sm text-gray-600">Input pesanan offline akan dibuat.</div>}
-          />
-          <Route
-            path="menu"
-            element={<div className="p-6 text-sm text-gray-600">Kelola menu akan dibuat.</div>}
-          />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/offline" element={<OfflineOrderPage />} />
+          <Route path="orders/:id" element={<OrderDetailPage />} />
+          <Route path="analitik" element={<AnalyticsPage />} />
+          <Route path="menu" element={<MenuManagementPage />} />
         </Route>
       </Routes>
     </CartProvider>

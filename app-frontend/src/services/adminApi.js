@@ -1,6 +1,6 @@
 import { getMenu } from "./customerApi";
 import { api } from "./api";
-import { ORDER_STATUS, UPDATE_STEPS, DELETABLE_STATUSES } from "@/utils/constants.js";
+import { ORDER_STATUS, UPDATE_STEPS, canDeleteOrder } from "@/utils/constants.js";
 
 // true = pakai data dari local storage (backend belum jadi). Atur lewat file .env
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
@@ -60,11 +60,11 @@ const readStored = () => {
 const toAdmin = (o, menus) => ({
   id: o.id,
   code: o.orderCode,
-  source: "online",
+  source: o.source ?? "online",
   status: o.status,
   paymentStatus: o.paid ? "dibayar" : "belum_dibayar",
   createdAt: o.history?.diterima,
-  customer: { name: o.customerName, phone: o.phone },
+  customer: { name: o.customerName || "-", phone: o.phone || "-" },
   pickupMethod: o.pickupMethod,
   address: o.address,
   note: o.note,
@@ -189,7 +189,7 @@ export async function updateOrderStatus(id, status) {
   return data.order ?? data;
 }
 
-// Hapus pesanan selesai atau dibatalkan
+// Hapus pesanan: online hanya selesai/dibatalkan, offline semua status
 export async function deleteOrders(ids) {
   if (USE_MOCK) {
     await wait(400);
@@ -198,7 +198,7 @@ export async function deleteOrders(ids) {
     const target = list.filter(
       (o) =>
         !o.deletedByAdmin &&
-        DELETABLE_STATUSES.includes(o.status) &&
+        canDeleteOrder(o) &&
         ids.some((id) => String(id) === String(o.id))
     );
 
@@ -218,5 +218,31 @@ export async function deleteOrders(ids) {
   return api.delete("/admin/orders", { ids });
 }
 
-// Nanti ditambah untuk A7:
-// export const createOfflineOrder = (data) => ...
+// Pesanan offline otomatis berstatus "dibayar" (pembeli bayar di tempat).
+export async function createOfflineOrder({ customerName, phone, note, items }) {
+  if (USE_MOCK) {
+    await wait(400);
+    const list = readStored();
+    const dipakai = new Set(list.map((o) => o.orderCode).filter(Boolean));
+    const sekarang = new Date().toISOString();
+
+    const order = {
+      id: `off-${Date.now()}`,
+      orderCode: buatKode(dipakai),
+      source: "offline",
+      status: "dibayar",
+      paid: true,
+      customerName,
+      phone,
+      note,
+      items,
+      history: { diterima: sekarang, dibayar: sekarang },
+    };
+
+    localStorage.setItem("orders", JSON.stringify([...list, order]));
+    return { id: order.id, code: order.orderCode };
+  }
+
+  const data = await api.post("/admin/orders", { customerName, phone, note, items });
+  return data.order ?? data;
+}

@@ -87,7 +87,7 @@ const CheckoutPage = () => {
                 <label className="block font-semibold lg:text-xl">
                     Nama
                     <input {...register('customerName')} placeholder="Contoh: Lucinta Luna" className={inputClass} />
-                    {errors.customerName && <span className="block text-sm font-normal text-red-600">{errors.customerName.message}</span>}
+                    {errors.customerName && <span className="block text-sm text-red-600">{errors.customerName.message}</span>}
                 </label>
 
                 <label className="block font-semibold lg:text-xl">
@@ -166,7 +166,7 @@ const CheckoutPage = () => {
                 {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}
 
                 <button type="submit" disabled={isSubmitting} className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#F97316] py-3 text-white disabled:bg-gray-300 md:py-4">
-                     <span className="text-lg font-bold lg:text-2xl">
+                    <span className="text-lg font-bold lg:text-2xl">
                         {isSubmitting ? 'Mengirim...' : 'Lanjut ke Pembayaran'}
                     </span>
                     <ArrowRight size={24} />

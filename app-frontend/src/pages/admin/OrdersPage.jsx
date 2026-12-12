@@ -4,7 +4,7 @@ import { ArrowLeft, Search } from "lucide-react";
 import OrderTable from "@/components/admin-orders/OrderTable.jsx";
 import Spinner from "@/components/ui/Spinner.jsx";
 import { getOrders, deleteOrders } from "@/services/adminApi";
-import { ORDER_SOURCE, ORDER_TABS, DELETABLE_STATUSES } from "@/utils/constants.js";
+import { ORDER_SOURCE, ORDER_TABS, canDeleteOrder } from "@/utils/constants.js";
 
 const POLLING_MS = 15000;
 
@@ -16,7 +16,7 @@ export default function OrdersPage() {
   const [tab, setTab] = useState("semua");
   const [keyword, setKeyword] = useState("");
 
-  // Fitur hapus pesanan selesai / dibatalkan
+  // Fitur hapus pesanan (online: selesai/dibatalkan, offline: semua)
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -51,17 +51,17 @@ export default function OrdersPage() {
     [orders]
   );
 
-  const hasDeletable = orders.some((o) => DELETABLE_STATUSES.includes(o.status));
+  const hasDeletable = orders.some((o) => canDeleteOrder(o));
 
   // Filter berdasarkan tab dan kata kunci pencarian.
-  // Saat mode pilih aktif, hanya pesanan selesai/dibatalkan yang ditampilkan.
+  // Saat mode pilih aktif, hanya pesanan yang boleh dihapus yang ditampilkan.
   const filtered = useMemo(() => {
     const q = keyword.trim().toLowerCase();
     return orders.filter(
       (o) =>
         (tab === "semua" || o.source === tab) &&
         (q === "" || o.code.toLowerCase().includes(q)) &&
-        (!selectMode || DELETABLE_STATUSES.includes(o.status))
+        (!selectMode || canDeleteOrder(o))
     );
   }, [orders, tab, keyword, selectMode]);
 
@@ -77,7 +77,7 @@ export default function OrdersPage() {
 
   const handleSelect = (order) => {
     if (selectMode) {
-      if (DELETABLE_STATUSES.includes(order.status)) toggleSelect(order.id);
+      if (canDeleteOrder(order)) toggleSelect(order.id);
     } else {
       navigate(`/admin/orders/${order.id}`);
     }
@@ -103,7 +103,7 @@ export default function OrdersPage() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="sticky top-0 z-10 bg-white shadow-[0_2px_6px_rgba(0,0,0,0.12)]">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -142,7 +142,7 @@ export default function OrdersPage() {
         </div>
       </header>
 
-      <section className="mx-auto w-full max-w-3xl px-5 pb-8 pt-5">
+      <section className="w-full px-5 pb-8 pt-5">
         <div role="tablist" className="flex justify-between gap-2 px-1">
           {ORDER_TABS.map(({ key, label }) => {
             const active = tab === key;
@@ -182,7 +182,7 @@ export default function OrdersPage() {
         )}
         {selectMode && (
           <p className="mt-4 text-center text-xs text-gray-500">
-            Pilih pesanan selesai atau dibatalkan yang ingin dihapus
+            Pilih pesanan yang ingin dihapus (online: selesai atau dibatalkan, offline: semua)
           </p>
         )}
 
@@ -204,10 +204,9 @@ export default function OrdersPage() {
         </div>
       </section>
 
-      {/* Bar aksi saat mode pilih */}
       {selectMode && (
         <div className="sticky bottom-0 mt-auto bg-white shadow-[0_-2px_6px_rgba(0,0,0,0.12)]">
-          <div className="mx-auto max-w-3xl p-4">
+          <div className="p-4">
             <button
               type="button"
               disabled={selectedIds.length === 0}

@@ -7,8 +7,10 @@ async function request(path, options = {}) {
 
   const token = sessionStorage.getItem(TOKEN_KEY);
 
+  const isFormData = fetchOptions.body instanceof FormData;
+
   const headers = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(fetchOptions.headers || {}),
   };
 
@@ -49,6 +51,9 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  postForm: (path, formData, options = {}) =>
+    request(path, { ...options, method: "POST", body: formData }),
+
   put: (path, body, options = {}) =>
     request(path, {
       ...options,
@@ -61,5 +66,12 @@ export const api = {
       ...options,
       method: "PATCH",
       body: JSON.stringify(body),
-  }),
+    }),
+
+  delete: (path, body, options = {}) =>
+    request(path, {
+      ...options,
+      method: "DELETE",
+      body: body ? JSON.stringify(body) : undefined,
+    }),
 };

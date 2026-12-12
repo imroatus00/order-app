@@ -7,6 +7,7 @@ import { formatRupiah } from '../../utils/format';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { checkoutSchema } from '../../schemas/checkoutSchema';
+import { QRIS_PROVIDERS } from '../../utils/constants';
 
 const inputClass = 'mt-1 w-full rounded-xl border border-[#F36F21] bg-white px-4 py-3 text-base !font-normal text-black placeholder:!font-normal placeholder:text-gray-400 lg:text-lg';
 
@@ -21,17 +22,19 @@ const CheckoutPage = () => {
         formState: { errors, isSubmitting },
     } = useForm({
         resolver: zodResolver(checkoutSchema),
-        defaultValues: { customerName: '', phone: '', pickupMethod: 'ambil_sendiri', address: '', note: '' },
+        defaultValues: { customerName: '', phone: '', pickupMethod: 'ambil_sendiri', address: '', note: '', providerQris: '', namaBank: '' },
     });
 
     const isOjek = watch('pickupMethod') === 'ojek_online';
+    const isMBank = watch('providerQris') === 'MBANK';
 
-    const onSubmit = async (values) => {
+     const onSubmit = async (values) => {
         setError('');
         try {
             const order = await createOrder({
                 ...values,
                 address: values.pickupMethod === 'ojek_online' ? values.address : '',
+                namaBank: values.providerQris === 'MBANK' ? values.namaBank : '',
                 items: items.map((i) => ({ menuId: i.id, qty: i.qty })),
             });
             clearCart();
@@ -69,7 +72,6 @@ const CheckoutPage = () => {
                         <label key={value} className="flex items-center gap-4">
                             <input
                                 type="radio"
-                                name="pickupMethod"
                                 value={value}
                                 {...register('pickupMethod')}
                                 className="h-5 w-5 accent-[#F97316]"
@@ -90,8 +92,8 @@ const CheckoutPage = () => {
 
                 <label className="block font-semibold lg:text-xl">
                     Nomor Telepon
-                    <input {...register('phone')} type="tel" placeholder="Contoh: 081234567890" className={inputClass} />
-                    {errors.phone && <span className="block text-sm text-red-600">{errors.phone.message}</span>}
+                    <input type="tel" {...register('phone')} placeholder="Contoh: 081234567890" className={inputClass} />
+                    {errors.phone && <span className="block text-sm font-normal text-red-600">{errors.phone.message}</span>}
                 </label>
 
                 {isOjek && (
@@ -101,14 +103,49 @@ const CheckoutPage = () => {
                         <span className="block text-sm font-normal text-gray-600">
                             Tulis lengkap: jalan, nomor rumah, RT/RW, kelurahan, dan patokan agar driver tidak mengambil jalan yang salah.
                         </span>
-                        {errors.address && <span className="block text-sm text-red-600">{errors.address.message}</span>}
+                        {errors.address && <span className="block text-sm font-normal text-red-600">{errors.address.message}</span>}
                     </label>
                 )}
 
                 <label className="block font-semibold lg:text-xl">
                     Catatan (opsional)
                     <textarea rows={2} {...register('note')} placeholder="Contoh: sambal dipisah" className={inputClass} />
+                    {errors.note && <span className="block text-sm font-normal text-red-600">{errors.note.message}</span>}
                 </label>
+
+                <fieldset className="space-y-3">
+                    <legend className="mb-1 text-lg font-bold lg:text-2xl">Bayar Pakai</legend>
+                    <p className="text-sm text-gray-600 lg:text-base">
+                        Pembayaran lewat QRIS. Pilih aplikasi yang akan kamu pakai untuk scan.
+                    </p>
+                    {QRIS_PROVIDERS.map(({ value, label }) => (
+                        <label key={value} className="flex items-center gap-4">
+                            <input
+                                type="radio"
+                                value={value}
+                                {...register('providerQris')}
+                                className="h-5 w-5 accent-[#F97316]"
+                            />
+                            <span className="font-semibold lg:text-xl">{label}</span>
+                        </label>
+                    ))}
+                    {errors.providerQris && <span className="block text-sm text-red-600">{errors.providerQris.message}</span>}
+
+                    {isMBank && (
+                        <label className="block font-semibold lg:text-xl">
+                            Nama Bank
+                            <input
+                                {...register('namaBank')}
+                                placeholder="Contoh: BCA, BRI, Mandiri, BNI"
+                                className={inputClass}
+                            />
+                            <span className="block text-sm font-normal text-gray-600">
+                                Tulis bank asal m-banking yang kamu pakai untuk membayar.
+                            </span>
+                            {errors.namaBank && <span className="block text-sm text-red-600">{errors.namaBank.message}</span>}
+                        </label>
+                    )}
+                </fieldset>
 
                 <div>
                     <div className="flex justify-between text-lg font-bold lg:text-2xl">

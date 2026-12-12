@@ -32,3 +32,9 @@ export const getMyOrders = async () => {
     const results = await Promise.allSettled(readCodes().map((c) => trackOrder(c)));
     return results.filter((r) => r.status === "fulfilled").map((r) => r.value);
 };
+
+export const uploadPaymentProof = (code, file) => {
+    const form = new FormData();
+    form.append('proof', file);
+    return api.postForm(`/orders/${encodeURIComponent(code)}/proof`, form, { auth: false });
+};

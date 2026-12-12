@@ -128,9 +128,20 @@ const dummyMenus = [
     },
 ];
 
-export const getMenu = async () => {
-    return dummyMenus;
+// Menu yang dikelola admin (halaman Kelola Menu) disimpan sementara di browser.
+// Kalau admin belum pernah mengubah menu, pakai menu bawaan di atas.
+const MENU_KEY = 'adminMenus';
+
+const readMenus = () => {
+    try {
+        const saved = JSON.parse(localStorage.getItem(MENU_KEY));
+        return Array.isArray(saved) ? saved : dummyMenus;
+    } catch {
+        return dummyMenus;
+    }
 };
+
+export const getMenu = async () => readMenus();
 
 //Sementara pesanan di simpan di browser sebelum backend jadi, backend masih proses
 const readOrders = () => {
@@ -144,8 +155,9 @@ const readOrders = () => {
 const saveOrders = (orders) => localStorage.setItem('orders', JSON.stringify(orders));
 
 export const createOrder = async (data) => {
+    const menus = readMenus();
     const total = data.items.reduce((sum, item) => {
-        const menu = dummyMenus.find((m) => m.id === item.menuId);
+        const menu = menus.find((m) => m.id === item.menuId);
         return sum + (menu ? menu.price * item.qty : 0);
     }, 0);
 
@@ -162,16 +174,46 @@ export const createOrder = async (data) => {
     return order;
 };
 
-export const getOrder = async (id) => {
+ export const getOrder = async (id) => {
     const order = readOrders().find((o) => o.id === id);
     if (!order) throw new Error('Pesanan tidak ditemukan.');
     return order;
 };
 
-export const getMyOrders = async () => readOrders().filter((o) => o.id).reverse();
+// Pesanan offline (walk-in) dibuat admin, jadi tidak ikut tampil di daftar pesanan pelanggan
+export const getMyOrders = async () =>
+    readOrders().filter((o) => o.id && o.source !== 'offline').reverse();
 
 export const trackOrder = async (code) => {
     const order = readOrders().find((o) => o.orderCode === code.trim().toUpperCase());
     if (!order) throw new Error('Kode pesanan tidak ditemukan.');
     return order;
+};
+
+const fileToDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
+        reader.readAsDataURL(file);
+    });
+
+export const uploadPaymentProof = async (orderId, file) => {
+    const orders = readOrders();
+    const index = orders.findIndex((o) => o.id === orderId);
+    if (index === -1) throw new Error('Pesanan tidak ditemukan.');
+
+    const proofUrl = await fileToDataUrl(file);
+    orders[index] = {
+        ...orders[index],
+        proofUrl,
+        proofSentAt: new Date().toISOString(),
+    };
+
+    try {
+        saveOrders(orders);
+    } catch {
+        throw new Error('Penyimpanan browser penuh. Coba foto yang ukurannya lebih kecil.');
+    }
+    return orders[index];
 };

@@ -53,3 +53,16 @@ export const UPDATE_STEPS = [
   { key: "siap_kirim", label: "Siap diambil / dikirim" },
   { key: "selesai", label: "Selesai" },
 ];
+
+export const DELETABLE_STATUSES = [ORDER_STATUS.SELESAI, ORDER_STATUS.DIBATALKAN];
+
+// Online: hanya Selesai atau Dibatalkan. Offline: tidak punya update status, jadi selalu boleh dihapus.
+export const canDeleteOrder = (order) =>
+  order.source === ORDER_SOURCE.OFFLINE || DELETABLE_STATUSES.includes(order.status);
+
+export const QRIS_PROVIDERS = [
+  { value: 'SHOPEEPAY', label: 'ShopeePay' },
+  { value: 'DANA', label: 'DANA' },
+  { value: 'GOPAY', label: 'GoPay' },
+  { value: 'MBANK', label: 'm-Banking' },
+];

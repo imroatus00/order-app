@@ -122,7 +122,7 @@ export default function OrderDetailPage() {
     <div style={{ minHeight: "100%", backgroundColor: CREAM }}>
       {/* Header */}
       <header className="sticky top-0 z-10 bg-white shadow-[0_2px_6px_rgba(0,0,0,0.12)]">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-4">
+        <div className="flex w-full items-center gap-3 px-6 py-4">
           <button
             type="button"
             onClick={handleBack}
@@ -135,7 +135,7 @@ export default function OrderDetailPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-xl px-5 pb-10 pt-5">
+      <div className="w-full px-6 pb-10 pt-5">
         {loading ? (
           <div className="flex justify-center py-16">
             <Spinner />
@@ -156,9 +156,7 @@ export default function OrderDetailPage() {
           // Tampilan konfirmasi pembayaran
           <PaymentConfirmForm order={order} onSaved={handleSaved} />
         ) : isUpdateView ? (
-          <div className="pt-4">
-            <StatusUpdateForm order={order} onSaved={handleSaved} />
-          </div>
+          <StatusUpdateForm order={order} onSaved={handleSaved} />
         ) : (
           <>
             {/* Kartu kode pesanan */}

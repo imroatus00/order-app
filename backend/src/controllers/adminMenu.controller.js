@@ -1,6 +1,7 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import { toMenuDto, parseId } from '../utils/mappers.js';
+import { saveMenuImage } from '../lib/cloudinary.js';
 
 const include = { kategori: true };
 
@@ -36,7 +37,7 @@ export const createMenu = async (req, res) => {
         nama: v.name,
         harga: v.price,
         deskripsi: v.description,
-        gambarUrl: v.image,
+        gambarUrl: await saveMenuImage(v.image),
         tersedia: v.isAvailable,
         },
         include,
@@ -56,7 +57,7 @@ export const updateMenu = async (req, res) => {
         ...(v.name !== undefined && { nama: v.name }),
         ...(v.price !== undefined && { harga: v.price }),
         ...(v.description !== undefined && { deskripsi: v.description }),
-        ...(v.image !== undefined && { gambarUrl: v.image }),
+        ...(v.image !== undefined && { gambarUrl: await saveMenuImage(v.image) }),
         ...(v.isAvailable !== undefined && { tersedia: v.isAvailable }),
         },
         include,

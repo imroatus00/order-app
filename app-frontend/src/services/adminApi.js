@@ -1,6 +1,6 @@
 import { getMenu } from "./customerApi";
 import { api } from "./api";
-import { ORDER_STATUS, UPDATE_STEPS, canDeleteOrder } from "@/utils/constants.js";
+import { ORDER_STATUS, UPDATE_STEPS, QRIS_PROVIDERS, canDeleteOrder } from "@/utils/constants.js";
 
 // true = pakai data dari local storage (backend belum jadi). Atur lewat file .env
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
@@ -57,6 +57,16 @@ const readStored = () => {
   }
 };
 
+// Teks metode pembayaran, mengikuti data dari CheckoutPage
+const labelPembayaran = (o) => {
+  if (!o.providerQris) return null;
+  const label =
+    QRIS_PROVIDERS.find((p) => p.value === o.providerQris)?.label || o.providerQris;
+  return o.providerQris === "MBANK" && o.namaBank
+    ? `QRIS (${label} - ${o.namaBank})`
+    : `QRIS (${label})`;
+};
+
 const toAdmin = (o, menus) => ({
   id: o.id,
   code: o.orderCode,
@@ -68,16 +78,10 @@ const toAdmin = (o, menus) => ({
   pickupMethod: o.pickupMethod,
   address: o.address,
   note: o.note,
-  // Metode dan bukti pembayaran dari sisi pelanggan.
-  paymentMethod:
-    o.paymentMethod ?? o.metodePembayaran ?? o.payment?.method ?? null,
-  paymentProof:
-    o.paymentProof ??
-    o.buktiPembayaran ??
-    o.proof ??
-    o.paymentProofUrl ??
-    o.payment?.proof ??
-    null,
+  // Metode dan bukti pembayaran dari sisi pelanggan
+  paymentMethod: labelPembayaran(o),
+  paymentProof: o.proofUrl ?? null,
+  paymentProofSentAt: o.proofSentAt ?? null,
   items: o.items.map((i) => {
     const menu = menus.find((m) => m.id === i.menuId);
     return { id: i.menuId, name: menu?.name ?? i.menuId, qty: i.qty, price: menu?.price ?? 0 };

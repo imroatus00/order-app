@@ -14,19 +14,6 @@ const CREAM = "#FFF1E5";
 
 const rupiah = (value) => formatRupiah(value).replace(/\s/g, "");
 
-// Nama tampilan metode pembayaran
-const METODE_LABEL = {
-  shopeepay: "ShopeePay",
-  dana: "DANA",
-  gopay: "GoPay",
-  mbanking: "m-Banking",
-  "m-banking": "m-Banking",
-  m_banking: "m-Banking",
-};
-
-const labelMetode = (value) =>
-  METODE_LABEL[String(value).toLowerCase()] ?? value;
-
 const salinTeks = async (teks) => {
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -202,9 +189,7 @@ export default function OrderDetailPage() {
                 </p>
                 {order.address && (
                   <>
-                    <p className="mt-1">
-                      {order.address}
-                    </p>
+                    <p className="mt-1">{order.address}</p>
                     <button
                       type="button"
                       onClick={handleSalinAlamat}
@@ -221,22 +206,25 @@ export default function OrderDetailPage() {
             )}
 
             {/* Metode dan bukti pembayaran (dari sisi pelanggan) */}
-            {(order.paymentMethod || order.paymentProof) && (
+            {order.source !== "offline" && (
               <div className="mt-4 rounded-xl bg-white p-4 text-sm">
                 <p className="font-semibold">Metode pembayaran</p>
-                <p className="mt-1">
-                  {order.paymentMethod ? labelMetode(order.paymentMethod) : "-"}
-                </p>
+                <p className="mt-1">{order.paymentMethod ?? "-"}</p>
 
                 <p className="mt-3 font-semibold">Bukti pembayaran</p>
                 {order.paymentProof ? (
-                  <a href={order.paymentProof} target="_blank" rel="noreferrer">
+                  <>
                     <img
                       src={order.paymentProof}
                       alt="Bukti pembayaran"
                       className="mt-2 max-h-72 rounded-lg border border-gray-300"
                     />
-                  </a>
+                    {order.paymentProofSentAt && (
+                      <p className="mt-1 text-xs text-gray-500">
+                        Dikirim: {formatTanggalJam(order.paymentProofSentAt)}
+                      </p>
+                    )}
+                  </>
                 ) : (
                   <p className="mt-1 text-gray-500">Belum ada bukti pembayaran.</p>
                 )}

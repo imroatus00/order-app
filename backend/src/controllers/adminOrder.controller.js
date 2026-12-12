@@ -28,17 +28,36 @@ const toListItem = (o) => ({
     createdAt: o.createdAt.toISOString(),
 });
 
+const PROVIDER_LABEL = {
+    SHOPEEPAY: 'ShopeePay',
+    DANA: 'DANA',
+    GOPAY: 'GoPay',
+    MBANK: 'M-Banking',
+};
+
+const paymentLabel = (p) => {
+    if (!p?.providerQris) return null;
+    const label = PROVIDER_LABEL[p.providerQris] ?? p.providerQris;
+    return p.providerQris === 'MBANK' && p.namaBank
+        ? `QRIS (${label} - ${p.namaBank})`
+        : `QRIS (${label})`;
+};
+
 const toDetail = (o) => ({
     id: String(o.id),
     code: o.kode,
     source: o.sumber,
     status: o.status,
     paymentStatus: isPaid(o) ? PAYMENT_STATUS.DIBAYAR : PAYMENT_STATUS.BELUM_DIBAYAR,
+    paymentMethod: paymentLabel(o.pembayaran),
+    paymentProof: o.pembayaran?.buktiUrl ?? null,
+    paymentProofSentAt: o.pembayaran?.buktiDikirimAt?.toISOString() ?? null,
     createdAt: o.createdAt.toISOString(),
     customer: { name: o.namaPelanggan || '-', phone: o.nomorPonsel || '-' },
     pickupMethod: o.metodePengambilan,
     address: o.alamatPengiriman,
     note: o.catatan,
+    history: buildHistory(o),
     items: o.item.map((i) => ({
         id: String(i.menuId),
         name: i.namaMenu,
